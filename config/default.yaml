@@ -1,0 +1,105 @@
+# 3D Asset Automation Toolkit — default pipeline
+# Distances are in Blender meters (1.0 = 1 m). Unreal export converts to centimeters.
+
+input_dir: ./inbox
+output_dir: ./output
+recursive: true
+
+# unity | unreal | generic
+engine_preset: unreal
+
+steps:
+  import: true
+  optimize: true
+  materials: true
+  rename: true
+  lods: true
+  preview: true
+  export: true
+
+import:
+  # Treat multi-mesh files as one asset parented under an Empty.
+  asset_mode: hierarchy   # hierarchy | join
+  extensions:
+    - .fbx
+    - .obj
+    - .gltf
+    - .glb
+    - .stl
+    - .ply
+    - .dae
+    - .abc
+    - .usd
+    - .usda
+    - .usdc
+    - .blend
+
+naming:
+  # unreal: SM_Name_LOD0 / M_Name
+  # unity:  Name_LOD0
+  # generic: name_lod0
+  style: unreal
+  prefix: ""
+  suffix: ""
+  # Use parent folder name as category prefix (Props/Crate.fbx → SM_Props_Crate)
+  folder_as_category: true
+  lowercase_generic: true
+
+optimize:
+  apply_transforms: true
+  # Game props sit on the ground plane.
+  origin: bottom_center   # geometry | bottom_center | world
+  move_to_world_origin: true
+  merge_distance: 0.0001
+  remove_loose: true
+  dissolve_degenerate: true
+  recalc_normals: true
+  shade_smooth: true
+  auto_smooth_angle: 30.0
+  # Keep quads in Blender; glTF export triangulates as needed.
+  triangulate: false
+
+lods:
+  # Ratios are faces *kept* (0.5 = 50% of LOD0).
+  ratios: [0.5, 0.25, 0.125]
+  method: decimate        # decimate | unsubdivide
+  # Skip LOD if a ratio would drop below this triangle count.
+  min_tris: 64
+  collection: true
+
+materials:
+  organize: true
+  rename: true
+  ensure_principled: true
+  create_missing: true
+  purge_unused: true
+  # Deduplicate materials that share the same image texture set.
+  deduplicate: true
+
+preview:
+  resolution: 512
+  samples: 16
+  transparent: true
+  # EEVEE is fast enough for batch contact sheets.
+  engine: eevee           # eevee | cycles
+  camera: three_quarter   # three_quarter | front | turntable
+  turntable_frames: 8
+
+export:
+  formats: [fbx, glb]
+  lod_mode: separate      # separate | lod0_only
+  embed_textures: true
+  apply_modifiers: true
+  # Extra copies at the asset-folder root for DCC round-trip.
+  write_blend: false
+  # null = engine preset (Unreal 100cm, Unity 1m). Set 1.0 if Unreal Convert Scene Unit is on.
+  fbx_scale: null
+
+ai:
+  enabled: true
+  # openai | heuristic  (openai needs OPENAI_API_KEY; falls back automatically)
+  provider: openai
+  model: gpt-4o-mini
+  use_preview_vision: true
+  write_sidecars: true
+  write_csv: true

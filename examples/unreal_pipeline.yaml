@@ -1,0 +1,38 @@
+# Unreal-oriented batch: centimeters on FBX export, SM_/M_ prefixes.
+input_dir: ./inbox
+output_dir: ./output
+engine_preset: unreal
+recursive: true
+
+steps:
+  import: true
+  optimize: true
+  materials: true
+  rename: true
+  lods: true
+  preview: true
+  export: true
+
+naming:
+  style: unreal
+  folder_as_category: true
+
+optimize:
+  origin: bottom_center
+  merge_distance: 0.0001
+  shade_smooth: true
+  auto_smooth_angle: 30.0
+
+lods:
+  ratios: [0.5, 0.25, 0.125]
+  min_tris: 64
+
+export:
+  formats: [fbx, glb]
+  lod_mode: separate
+  embed_textures: true
+
+ai:
+  enabled: true
+  provider: openai
+  use_preview_vision: true
